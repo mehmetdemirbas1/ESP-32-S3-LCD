@@ -1,42 +1,47 @@
 {
     "version": 6,
-    "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 22,
+        "patch": 0
+    },
     "configurePresets": [
-        {
-            "name": "base",
-            "hidden": true,
-            "generator": "Ninja",
-            "binaryDir": "${sourceDir}/build/${presetName}"
-        },
-        {
-            "name": "esp32s3-base",
-            "hidden": true,
-            "inherits": "base",
-            "description": "ESP-IDF ortami yuklu olmali: . ~/esp/esp-idf/export.sh",
-            "cacheVariables": {
-                "PORT": "esp32s3_n16r8",
-                "IDF_TARGET": "esp32s3"
-            }
-        },
         {
             "name": "esp32s3-debug",
             "displayName": "ESP32-S3 N16R8 (Debug)",
-            "description": "-Og, assert'ler acik (sdkconfig.defaults)",
-            "inherits": "esp32s3-base",
-            "cacheVariables": { "BUILD_VARIANT": "debug" }
+            "description": "-Og, assert'ler acik. ESP-IDF ortami gerekli: . ~/esp/esp-idf/export.sh",
+            "generator": "Ninja",
+            "binaryDir": "build/esp32s3-debug",
+            "environment": {
+                "LC_ALL": "C.UTF-8"
+            },
+            "cacheVariables": {
+                "PORT": "esp32s3_n16r8",
+                "IDF_TARGET": "esp32s3",
+                "BUILD_VARIANT": "debug"
+            }
         },
         {
             "name": "esp32s3-release",
             "displayName": "ESP32-S3 N16R8 (Release)",
-            "description": "-O2 (sdkconfig.defaults + sdkconfig.release)",
-            "inherits": "esp32s3-base",
-            "cacheVariables": { "BUILD_VARIANT": "release" }
+            "description": "-O2, NDEBUG (sdkconfig.defaults + sdkconfig.release)",
+            "generator": "Ninja",
+            "binaryDir": "build/esp32s3-release",
+            "environment": {
+                "LC_ALL": "C.UTF-8"
+            },
+            "cacheVariables": {
+                "PORT": "esp32s3_n16r8",
+                "IDF_TARGET": "esp32s3",
+                "BUILD_VARIANT": "release"
+            }
         },
         {
             "name": "sim-debug",
             "displayName": "PC simulator + testler (Debug)",
             "description": "SDL3 penceresinde ayni uygulama, FreeRTOS POSIX portu; birim testleri (ctest)",
-            "inherits": "base",
+            "generator": "Ninja",
+            "binaryDir": "build/sim-debug",
             "cacheVariables": {
                 "PORT": "pc_sim",
                 "CMAKE_BUILD_TYPE": "Debug",
@@ -46,22 +51,51 @@
         {
             "name": "sim-release",
             "displayName": "PC simulator (Release)",
-            "inherits": "sim-debug",
-            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+            "generator": "Ninja",
+            "binaryDir": "build/sim-release",
+            "cacheVariables": {
+                "PORT": "pc_sim",
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_COMPILER": "gcc"
+            }
         }
     ],
     "buildPresets": [
-        { "name": "esp32s3-debug",   "displayName": "ESP32-S3 N16R8 (Debug)",   "configurePreset": "esp32s3-debug" },
-        { "name": "esp32s3-release", "displayName": "ESP32-S3 N16R8 (Release)", "configurePreset": "esp32s3-release" },
-        { "name": "sim-debug",       "displayName": "PC simulator + testler (Debug)", "configurePreset": "sim-debug" },
-        { "name": "sim-release",     "displayName": "PC simulator (Release)",   "configurePreset": "sim-release" }
+        {
+            "name": "esp32s3-debug",
+            "displayName": "ESP32-S3 N16R8 (Debug)",
+            "configurePreset": "esp32s3-debug",
+            "environment": {
+                "LC_ALL": "C.UTF-8"
+            }
+        },
+        {
+            "name": "esp32s3-release",
+            "displayName": "ESP32-S3 N16R8 (Release)",
+            "configurePreset": "esp32s3-release",
+            "environment": {
+                "LC_ALL": "C.UTF-8"
+            }
+        },
+        {
+            "name": "sim-debug",
+            "displayName": "PC simulator + testler (Debug)",
+            "configurePreset": "sim-debug"
+        },
+        {
+            "name": "sim-release",
+            "displayName": "PC simulator (Release)",
+            "configurePreset": "sim-release"
+        }
     ],
     "testPresets": [
         {
             "name": "sim-debug",
             "displayName": "Birim testleri (PC)",
             "configurePreset": "sim-debug",
-            "output": { "outputOnFailure": true }
+            "output": {
+                "outputOnFailure": true
+            }
         }
     ]
 }

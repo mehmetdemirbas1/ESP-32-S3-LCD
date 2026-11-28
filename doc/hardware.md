@@ -1,19 +1,46 @@
 # Donanım
 
-Kart ve panel bilgileri. Panel değerleri HT0700EI02A datasheet'inden (V0 preliminary, 2019-12-23, `docs/HT0700EI02A.pdf`).
+Kart ve panel bilgileri. Panel değerleri HT0700EI02A datasheet'inden (V0 preliminary, 2019-12-23, `doc/HT0700EI02A.pdf`). Bağlantılar: `doc/pinout.md` (kullanıcının kablolaması), özet ve gerekçeler: `doc/wiring.md`.
 
+Bu proje aynı göstergenin STM32F767 (Nucleo-F767ZI) sürümünden taşındı; o sürümün Faz notları `doc/stm32_todo.md` içinde.
 
-## Kart: NUCLEO-F767ZI
+## Kart: ESP32-S3-WROOM-1 N16R8
 
 | Özellik | Değer |
 |---|---|
-| MCU | STM32F767ZIT6, Cortex-M7, LQFP144, 216 MHz |
-| RAM | 512 KB (DTCM 128 KB + SRAM1 368 KB + SRAM2 16 KB) |
-| Flash | 2 MB |
-| Ekran çevre birimi | LTDC (paralel RGB). DSI ve LVDS yok |
-| Harici RAM | Yok |
-| CAN | bxCAN (CAN1/2/3), harici transceiver gerekir |
-| Saat kaynağı | Varsayılan: ST-LINK MCO 8 MHz (HSE bypass) |
+| MCU | ESP32-S3, çift çekirdek Xtensa LX7, 240 MHz |
+| Dahili RAM | 512 KB SRAM (ESP-IDF'ten sonra uygulamaya ~340 KB DIRAM) |
+| PSRAM | 8 MB octal (OPI), 80 MHz; GPIO35–37 modülün içinde kullanılıyor |
+| Flash | 16 MB quad (QIO), 80 MHz |
+| Ekran çevre birimi | LCD_CAM, paralel RGB (en fazla 16 veri hattı ile RGB565). **Katman, palet, color key yok**: tek bir çerçeve tamponu tarar |
+| CAN | TWAI (klasik CAN 2.0), harici transceiver gerekir |
+| Konsol | UART0 (geliştirme kartının USB-UART köprüsü) + dahili USB Serial/JTAG (GPIO19/20) |
+
+### Ekran yolu
+
+LCD_CAM, PSRAM'deki 1024 x 600 RGB565 çerçeve tamponunu (1.2 MB) DMA ile tarar. İki "bounce buffer" (dahili RAM, 2 x 10 satır) kullanılır: DMA PSRAM yerine bunları okur, CPU bunları PSRAM'den kesme içinde doldurur. Bu sayede PSRAM bant genişliği CPU ile paylaşılırken görüntü kaymaz.
+
+STM32'deki LTDC'nin donanımda yaptığı iki katmanlı birleştirme (paletler, color key, palet animasyonu) burada yazılımdadır: `src/hw/common/soft_display.c`. Ayrıntı: `doc/display_layers.md`.
+
+Piksel saati: `BOARD_LCD_PCLK_HZ` (`src/port/esp32s3_n16r8/board_config.h`), varsayılan **21 MHz** → 1344 x 635 toplamla ~24.6 Hz tazeleme. Panelin tipik değeri 51.2 MHz (60 Hz); PSRAM'den 16 bit pikselle ESP32-S3'ün güvenli aralığı ~20 MHz civarı. Adım adım yükseltilir (`doc/open_issues.md`).
+
+### Veri hatları: RGB565 → panelin RGB888 girişi
+
+ESP32-S3 16 veri hattı sürer (R5 G6 B5). Panelin her kanalı 8 bit; her kanalın üst bitleri ESP hattına, alt bitleri aynı hatların kopyasına bağlı (RGB565 → RGB888 bit çoğaltma, kablolamada yapıldı). Örnek: R4 (GPIO21) → panel R7 ve R2. Böylece siyah 0x00, beyaz tam 0xFF olur. Tablo: `doc/pinout.md`.
+
+### Sabit bağlı panel pinleri
+
+| Pin | Bağlantı | Anlamı |
+|---|---|---|
+| MODE | 10 kΩ → 3.3 V | DE modu (sürücü yalnızca DE'ye bakar; HSYNC/VSYNC yine de sürülür) |
+| L/R | 10 kΩ → 3.3 V | Yatay tarama yönü (IC varsayılanı) |
+| U/D | 10 kΩ → GND | Dikey tarama yönü |
+| DITHB | 10 kΩ → 3.3 V | Dithering kapalı |
+| RES | GPIO39 + 10 kΩ → 3.3 V | Aktif düşük; yazılım açılışta darbe verir (`power_seq.reset_pulse_ms`) |
+
+### Arka ışık
+
+200 mA sabit akım LED sürücüsü, **sürekli açık**: ESP32-S3'ten kontrol edilmiyor (`board_t.backlight = NULL`; uygulama bunu loglar). Parlaklık kontrolü istenirse sürücünün EN/PWM girişi boş bir GPIO'ya (ör. GPIO40) bağlanıp LEDC ile bir `hal_backlight` sürücüsü yazılır.
 
 ## Panel: HT0700EI02A (HTDisplay, datasheet V0 preliminary, 2019-12-23)
 
@@ -83,9 +110,7 @@ Bunlar IC'nin sınırlarıdır. Modülün kendi çalışma noktası (özellikle 
 - Örnekleme kenarı: IC varsayılanı (DCLKPOL = 0) veriyi DCLK'nın **düşen** kenarında alır. Bu pin modül konnektöründe yok; modülde nasıl bağlandığı bilinmiyor, panelde denenecek.
 - Reset: aktif düşük, VDD'den en az 1 ms sonra bırakılmalı.
 - Modül datasheet'i RST darbesini 50 ns veriyor, IC datasheet'i 50 µs; IC değeri esas alındı.
-- Yazılımdaki karşılığı: `Core/driver/panels/ht0700ei02a.c`.
-
-LTDC için not: 51.2 MHz tam üretilemiyor. PLLSAI ile N=205, R=4, bölücü 2 → 51.25 MHz (59.9 Hz). Düşük hızlı ilk deneme için N=100, R=4, bölücü 2 → 25 MHz (yaklaşık 29 Hz); bu IC'nin 60 Hz için verdiği alt sınırın altındadır, yalnızca kablolama denemesi içindir.
+- Yazılımdaki karşılığı: `src/hw/panels/ht0700ei02a.c`.
 
 ### Besleme aralıkları
 
@@ -118,7 +143,7 @@ Gereken: tek girişten (3.3 V veya 5 V) AVDD, VGH, VGL ve ayarlanabilir VCOM ür
 Öneri: TFT bias için tasarlanmış tek entegreli bir kart, örneğin **TPS65150** tabanlı (boost ile AVDD, yük pompalarıyla VGH ve VGL, VCOM tamponu, dahili sıralama; giriş 1.8–6 V). Ayrı ayrı boost modülleriyle kurmak mümkün ama sıralamayı elle çözmek gerekir.
 
 - VCOM bir trimpotla ayarlanır: gri bir test görüntüsünde titreme en aza inene kadar çevrilir.
-- Temin kullanıcıda; kart gelene kadar panelde görüntü alınamaz.
+- `doc/pinout.md` bu pinleri (VGH, VGL, AVDD, VCOM) "harici bağlantı yapılmadı" olarak kaydeder ve kullanıcı görüntünün çalıştığını bildirdi; kullanılan modül revizyonunda bu raylar muhtemelen panel üzerinde üretiliyor. Başka bir panel revizyonunda ayrıca doğrulanmalı (`doc/open_issues.md`).
 
 ## Arka ışık
 
@@ -131,12 +156,9 @@ Gereken: tek girişten (3.3 V veya 5 V) AVDD, VGH, VGL ve ayarlanabilir VCOM ür
 | Tüketici | Yaklaşık | Not |
 |---|---|---|
 | Arka ışık | 5 V'ta 0.9–1 A | 3.8 W çıkış, %80–85 verim |
-| Bias kartı | 5 V'ta 0.1 A altı | |
-| Panel lojik (VDD 3.3 V) | 30 mA altı | Nucleo 3.3 V regülatöründen (500 mA) |
-| Nucleo | 150–200 mA | |
+| Bias kartı (gerekirse) | 5 V'ta 0.1 A altı | |
+| Panel lojik (VDD 3.3 V) | 30 mA altı | Geliştirme kartının 3.3 V regülatöründen |
+| ESP32-S3 + PSRAM | 3.3 V'ta 100–250 mA | Wi-Fi kapalı; Wi-Fi açılırsa tepe 500 mA |
 
-Nucleo, ST-LINK USB'sinden beslendiğinde kart ve eklentileri için toplam 300 mA ile sınırlı (UM1974, 6.4.1). Bu yüzden:
-
-- Arka ışık sürücüsü ve bias kartı **harici** 5 V (en az 2 A) kaynaktan doğrudan beslenir, Nucleo üzerinden değil.
-- Nucleo USB'den beslenmeye devam edebilir; panel VDD'si Nucleo'nun 3.3 V'undan alınır.
-- Tüm toprakların ortak olması şart.
+- Arka ışık sürücüsü harici 5 V kaynaktan (en az 2 A) beslenir, USB'den değil.
+- Tüm toprakların ortak olması şart (`doc/pinout.md`: panel GND'leri ESP32-S3 ile ortak).

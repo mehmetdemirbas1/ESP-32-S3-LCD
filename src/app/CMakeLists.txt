@@ -64,3 +64,10 @@ target_include_directories(application PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(application PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(application PUBLIC lib_core port_api)
 target_link_libraries(application PRIVATE project_warnings)
+
+# What the UI task shows (app_config.h, APP_SCREEN_*); empty = app_config.h decides.
+#   0 wiring test pattern, 1 two-layer demo, 2 LVGL gauge demo, 3 instrument cluster
+set(APP_SCREEN "" CACHE STRING "Screen shown by the UI task (0..3, empty = app_config.h)")
+if(NOT APP_SCREEN STREQUAL "")
+    target_compile_definitions(application PRIVATE APP_SCREEN=${APP_SCREEN})
+endif()

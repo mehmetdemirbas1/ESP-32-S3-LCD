@@ -1,0 +1,14 @@
+# clangd: which compile database a file uses.
+#   ESP32-S3-only code  -> build/esp32s3-debug  (idf.py --preset esp32s3-debug build)
+#   everything else     -> build/sim-debug      (cmake --preset sim-debug)
+# Xtensa-only GCC flags are removed so that the host clangd accepts them.
+If:
+  PathMatch: src/(port/esp32s3_n16r8|hw/esp32s3)/.*
+CompileFlags:
+  CompilationDatabase: build/esp32s3-debug
+  Remove: [-mlongcalls, -mdisable-hardware-atomics, -fstrict-volatile-bitfields, -fno-tree-switch-conversion, -fno-shrink-wrap, -fzero-init-padding-bits=*, -fno-malloc-dce, -specs=*]
+---
+If:
+  PathExclude: src/(port/esp32s3_n16r8|hw/esp32s3)/.*
+CompileFlags:
+  CompilationDatabase: build/sim-debug

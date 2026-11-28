@@ -2,32 +2,42 @@
 
 ## Katman kuralları
 
-| Katman | Görebildiği | Göremediği |
-|---|---|---|
-| `Core/app/` | `Core/lib/`, `Core/driver/api/`, LVGL (`lib/ui_core.h` üzerinden) | MCU başlıkları, portlar, paneller, RTOS başlıkları |
-| `Core/lib/` | `Core/driver/api/`, LVGL | MCU başlıkları, portlar, paneller, `Core/app/` |
-| `Core/driver/api/` | yalnızca standart C | her şey |
-| `Core/driver/panels/` | `Core/driver/api/` | MCU başlıkları |
-| `Core/driver/ports/<kart>/` | `Core/driver/api/`, `Core/driver/panels/`, MCU HAL, RTOS | `Core/app/`, `Core/lib/` |
+```
+src/app ──► src/lib/core ──► lvgl ──► src/port/api ◄── src/hw/{common,panels,esp32s3,sim} ◄── src/port/<kart>
+```
 
-Kural CMake hedef bağımlılıklarıyla zorlanır: `app` ve `lib_core` hedefleri `stm32_hal` hedefine bağlanmaz, bu yüzden bu klasörlerde bir STM32 başlığı include etmek derleme hatası verir. Bu hedeflere MCU'ya özgü bir bağımlılık eklenmez.
+| Katman | CMake hedefi | Görebildiği | Göremediği |
+|---|---|---|---|
+| `src/app/` | `application` | `lib_core`, `port_api`, LVGL (`lib/ui_core.h` üzerinden) | ESP-IDF, FreeRTOS, SDL başlıkları, `src/hw`, `src/port/<kart>` |
+| `src/lib/core/` | `lib_core` | `port_api`, LVGL | ESP-IDF, FreeRTOS, SDL, `src/hw`, `src/app` |
+| `src/lib/lvgl_conf/` | `lvgl` | LVGL kaynakları (`src/lib/lvgl`), `port_api` (assert, attr) | her şey |
+| `src/port/api/` | `port_api` | yalnızca standart C | her şey |
+| `src/hw/panels/` | `panels` | `port_api` | MCU başlıkları |
+| `src/hw/common/` | `hw_common` | `port_api` | MCU başlıkları (host'ta test edilir) |
+| `src/hw/esp32s3/` | `hw_esp32s3` | `port_api`, `hw_common`, ESP-IDF, FreeRTOS | `src/app`, `src/lib` |
+| `src/hw/sim/` | `hw_sim` | `port_api`, `hw_common`, SDL3, `osal` | `src/app`, `src/lib` |
+| `src/port/<kart>/` | ESP-IDF bileşeni / simülatör programı | hepsi | |
 
-Her modül kendi klasöründe ve kendi `.c` / `.h` dosyalarında durur; bir katmanın açık başlıkları o katmanın `include/<katman>/` klasöründedir.
+Kural CMake hedef bağımlılıklarıyla zorlanır: `application` ve `lib_core` hiçbir ESP-IDF, FreeRTOS veya SDL hedefine bağlanmaz; bu klasörlerde böyle bir başlık include etmek derleme hatası verir. Bu hedeflere platforma özgü bağımlılık eklenmez.
+
+Her modül kendi klasöründe ve kendi `.c` / `.h` dosyalarında durur; bir katmanın açık başlıkları o katmanın `include/<ad>/` klasöründedir (`port/`, `lib/`, `app/`, `hw/`, `panels/`).
 
 ## Dil ve isimlendirme
 
-- C11. Kod içi yorumlar ve tanımlayıcılar İngilizce; proje belgeleri Türkçe.
-- `Core/app`, `Core/lib`, `Core/driver/api` ve `Core/driver/panels` iki derleyiciyle derlenir (arm-none-eabi-gcc ve MSVC). Buralarda derleyiciye özgü sözdizimi (`__attribute__`, `__asm`, GCC ifadeleri) doğrudan yazılmaz; gerekiyorsa `driver/attr.h` içine makro eklenir. Kaynaklar UTF-8'dir.
+- C11. Kod içi yorumlar ve tanımlayıcılar İngilizce; proje belgeleri Türkçe. Kaynaklar UTF-8.
+- `src/app`, `src/lib`, `src/port/api`, `src/hw/panels`, `src/hw/common` iki derleyiciyle derlenir (xtensa-esp32s3-elf-gcc ve host GCC). Derleyiciye özgü sözdizimi doğrudan yazılmaz; gerekiyorsa `port/attr.h` içine makro eklenir.
+- ESP-IDF derlemesi kendi kodumuzda `-Wall -Werror` uygular, üstüne `project_warnings` (`-Wextra -Wshadow -Wmissing-prototypes ...`). Simülatör derlemesinde `-DPROJECT_WERROR=ON` aynısını sağlar.
 - Fonksiyon ve değişkenler `snake_case`; modül öneki zorunlu (`hal_display_init`, `log_write`).
 - Tipler `_t` soneki ile (`panel_desc_t`); enum sabitleri ve makrolar `BÜYÜK_HARF` ve modül önekli (`STATUS_OK`, `CAN_MODE_LISTEN_ONLY`).
 - Dosya kapsamındaki statikler `s_`, global sabit nesneler `g_` öneki alır.
-- Include yolları katman adını taşır: `#include "app/app.h"`, `#include "lib/log.h"`, `#include "driver/hal_display.h"`.
+- Include yolları katman adını taşır: `#include "app/app.h"`, `#include "lib/log.h"`, `#include "port/hal_display.h"`, `#include "hw/soft_display.h"`.
 
 ## Arayüz kalıbı
 
 - Donanım aygıtları (ekran, arka ışık, seri, CAN) bir `ops` tablosu ve opak `ctx` içeren aygıt nesnesidir; çağrılar `hal_<aygıt>_<işlem>()` sarmalayıcıları üzerinden yapılır. Aygıt `NULL` ise sarmalayıcı `STATUS_NOT_SUPPORTED` döner.
 - Zaman (`hal_time.h`) ve işletim sistemi (`osal.h`) doğası gereği tekildir; düz fonksiyon olarak tanımlanır, her port bir kez uygular.
-- Uygulama donanıma yalnızca `board_t` üzerinden ulaşır (`driver/board.h`).
+- Uygulama donanıma yalnızca `board_t` üzerinden ulaşır (`port/board.h`).
+- `src/hw` sürücüleri pin numarası içermez; pinler ve ayarlar sürücüye bir yapılandırma yapısıyla porttan verilir (`esp_rgb_panel_config_t` ...).
 
 ## Hata yönetimi
 
@@ -37,44 +47,46 @@ Her modül kendi klasöründe ve kendi `.c` / `.h` dosyalarında durur; bir katm
 
 ## Bellek
 
-- Çalışma zamanında `malloc` yok; nesneler statik veya başlangıçta bir kez ayrılır.
-- Büyük tamponlar linker bölümüyle yerleştirilir: framebuffer porttan `board_t.framebuffer` olarak gelir; diğer büyük diziler `ATTR_LARGE_RAM` (`driver/attr.h`) ile işaretlenir (sıfırlanmaz, başlangıç değeri verilemez). RAM bütçesi `docs/ram_budget.md` içinde izlenir.
+- Çalışma zamanında `malloc` yok; nesneler statik veya başlangıçta bir kez ayrılır (ESP32-S3'te PSRAM tamponları `board_init()` içinde `heap_caps_calloc` ile).
+- Uygulamanın çizdiği katman tamponu porttan `board_t.framebuffer` olarak gelir. Diğer büyük diziler `ATTR_LARGE_RAM` (`port/attr.h`) ile işaretlenir. RAM bütçesi `doc/ram_budget.md`.
+- RAM katmanına CPU ile yazan kod değişen alanı bildirir: `gfx_*` ve `ui_core` bunu kendisi yapar; doğrudan piksel yazan kod `gfx_damage()` çağırır (`doc/display_layers.md`).
 - LVGL nesneleri ekran kurulurken bir kez oluşturulur; çalışırken nesne oluşturulup silinmez.
 
 ## UI
 
-- `lv_*` çağrıları yalnızca `ui` task'ından yapılır (`docs/lvgl.md`).
+- `lv_*` çağrıları yalnızca `ui` task'ından yapılır (`doc/lvgl.md`).
 - LVGL'de siyah şeffaftır; ekran zemini siyah bırakılır.
 - Sık hareket eden öğeler (ibre) yalnızca değişen alanı geçersiz kılacak şekilde yazılır (`ui_needle`).
 
 ## Task'lar ve kesmeler
 
-- Task'lar, kuyruklar, mutex ve semaforlar başlangıçta bir kez oluşturulur, silinmez. Task planı ve yığın boyutları `docs/rtos.md` ve `Core/app/app_config.h` içinde.
-- Bekleyen `osal` çağrıları yalnızca task içinden yapılır; scheduler başlamadan veya kesmeden çağrılırsa `STATUS_NOT_READY` döner.
-- RTOS çağıran kesmenin önceliği sayısal olarak `BOARD_IRQ_PRIO_RTOS_SYSCALL_MAX` (5) veya daha büyük olmalıdır; daha yüksek öncelikli kesmeler RTOS'a dokunmaz.
-- Kesme ile task arasında paylaşılan veri: tek yazarlı halka tampon, `volatile` sayaç veya `osal` kuyruğu / semaforu.
+- Task'lar, kuyruklar, mutex ve semaforlar başlangıçta bir kez oluşturulur, silinmez. Task planı ve yığın boyutları `doc/rtos.md` ve `src/app/app_config.h` içinde.
+- `osal_start()`'tan önce oluşturulan task'lar `osal_start()`'a kadar çalışmaz (her portta). Bekleyen `osal` çağrıları yalnızca task içinden yapılır; öncesinde veya kesmeden çağrılırsa `STATUS_NOT_READY` döner.
+- Kesme ile task arasında paylaşılan veri: `volatile` sayaç veya `osal` / FreeRTOS kuyruğu / semaforu.
+- Simülatörde host kütüphanesi (SDL, stdio, dosya, malloc) yalnızca `src/hw/sim` içinden ve `sim_host_lock()` arasında çağrılır (`doc/rtos.md`).
 
 ## Proje düzeni
 
-- CubeMX kullanılmaz; `.ioc` yoktur. Saat, pin ve çevre birimi ayarları elle, portun içinde yazılır.
-- `Core/main.c` tüm portlar için ortaktır ve yalnızca `board_init()`, `osal_init()`, `app_init()`, `osal_start()` çağırır. Kart başlatma `board_init()` arkasındadır; `app_init()` yalnızca task oluşturur, aygıtlar task içinde başlatılır.
-- Bir portun her şeyi kendi klasöründedir (`Core/driver/ports/<kart>/`):
-  - `board.c` kart başlatma ve aygıt tablosu, `board_clock.c` saat ağacı, `board_pins.h` pin haritası (pinlerin atandığı tek yer)
-  - `mcu/` başlangıç kodu, kesme vektörleri, linker script, `stm32f7xx_hal_conf.h`
-  - her çevre birimi sürücüsü ayrı dosyada (`hal_time_stm32.c`, `hal_display_ltdc.c`, ileride `hal_can_bxcan.c` ...)
-  - `osal_freertos.c` ve `FreeRTOSConfig.h`: `osal.h` uygulaması; FreeRTOS başlıkları yalnızca portta görünür
-  - `board_config.h` ayarlanabilir değerler ve kesme öncelikleri
-- `Drivers/` ST'nin HAL ve CMSIS kodudur (satıcı kodu, değiştirilmez). Yeni bir HAL modülü gerektiğinde port `CMakeLists.txt` dosyasına kaynağı eklenir ve `hal_conf.h` içinde etkinleştirilir.
-- Üçüncü parti kütüphaneler (FreeRTOS, LVGL, Unity) `third_party/` altına **git submodule** olarak eklenir; kaynakları depoya kopyalanmaz, sürüm bir etikete sabitlenir.
+- Giriş sırası her portta aynıdır: `board_init()`, `osal_init()`, `app_init()`, `osal_start()` (`src/port/pc_sim/main.c`, `src/port/esp32s3_n16r8/app_main.c`). Kart başlatma `board_init()` arkasındadır; `app_init()` yalnızca task oluşturur, aygıtlar task içinde başlatılır.
+- Bir kartın her şeyi kendi port klasöründedir (`src/port/<kart>/`):
+  - `board.c` aygıt tablosu ve sürücü yapılandırması, `board_pins.h` pin haritası (pinlerin atandığı tek yer), `board_config.h` ayarlanabilir değerler
+  - giriş (`app_main.c` / `main.c`), `hal_time_*.c`
+  - ESP32-S3: `sdkconfig.defaults`, `sdkconfig.release`, `partitions.csv`, ESP-IDF bileşeni `CMakeLists.txt`
+  - simülatör: `FreeRTOSConfig.h`, host yapıştırıcısı (`sim_host.c`)
+- osal ortaktır: `src/port/common/osal_freertos.c`.
+- Çevre birimi sürücüleri `src/hw/<platform>/` altında, her biri ayrı dosyada.
+- Satıcı kodu (ESP-IDF) depoda değil, sistemde: `~/esp/esp-idf` (v6.1.1). `src/hw/vendor/` ileride depoya alınacak satıcı dosyaları içindir.
+- Üçüncü parti kütüphaneler (FreeRTOS-Kernel, LVGL, SDL, Unity) `src/lib/` altına **git submodule** olarak eklenir; kaynakları depoya kopyalanmaz, sürüm bir etikete sabitlenir, içlerinde değişiklik yapılmaz.
 
 ## Derleme ve hata ayıklama
 
-- CMake + Ninja, preset ile: `cmake --preset stm32-debug` ardından `cmake --build --preset stm32-debug`. Çıktı `build/<preset>/` altındadır.
-- Port seçimi `PORT` CMake değişkeniyle yapılır; her port için ayrı preset vardır: `stm32-debug`, `stm32-release` (kart), `sim-debug` (PC simülatörü + testler, MSVC).
-- VS Code: `Ctrl+Shift+B` derler, `F5` seçili yapılandırmayı çalıştırır (`.vscode/launch.json`): "Build + Flash + Debug" (kart) veya "PC Simulator". Araç yolları `STM32CLT_PATH` ortam değişkeninden alınır.
+- CMake + Ninja, preset ile; çıktı `build/<preset>/` altında. `esp32s3-debug`, `esp32s3-release` (kart; önce `. ~/esp/esp-idf/export.sh`), `sim-debug`, `sim-release` (PC).
+- Kart: `idf.py --preset esp32s3-debug build`, `... -p /dev/ttyACM0 flash monitor`. Doğrudan `cmake --preset esp32s3-debug` de çalışır; preset `LC_ALL=C.UTF-8` verir (Türkçe yerel ayarda Xtensa assembler'ı `I`/`ı` dönüşümü yüzünden yazmaç adlarını tanımaz).
+- VS Code: `ide/vscode/ESP32-S3-LCD.code-workspace` açılır; görevler (`Sim: derle`, `Sim: testler`, `ESP32-S3: yükle + monitör` ...) ve "PC simulator (gdb)" hata ayıklama yapılandırması orada.
 
 ## Testler
 
-- Donanımdan bağımsız her modülün (`Core/lib`, `Core/driver/api`, `Core/driver/panels`) birim testi `tests/test_<modül>.c` içindedir (Unity). Yeni modül testiyle birlikte gelir.
-- Testler yalnızca PC'de çalışır: `ctest --preset sim-debug`. Bir değişiklik teslim edilmeden önce hem hedef derlemesi hem testler geçmelidir.
-- UI değişiklikleri önce simülatörde denenir, sonra kartta ölçülür (`docs/simulator.md`, "Hedeften farkları").
+- Donanımdan bağımsız her modülün (`src/lib/core`, `src/port/api`, `src/hw/panels`, `src/hw/common`) birim testi `test/test_<modül>.c` içindedir (Unity). Yeni modül testiyle birlikte gelir.
+- Testler yalnızca PC'de çalışır: `ctest --preset sim-debug`.
+- Bir değişiklikten sonra üçü de geçmeli: `esp32s3-debug` derlemesi, `sim-debug` derlemesi, `ctest --preset sim-debug`.
+- UI değişiklikleri önce simülatörde denenir, sonra kartta ölçülür (`doc/simulator.md`, "Hedeften farkları").

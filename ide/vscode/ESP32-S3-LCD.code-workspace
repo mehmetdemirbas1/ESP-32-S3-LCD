@@ -15,7 +15,6 @@
         },
         "C_Cpp.default.cStandard": "c11",
         "cmake.sourceDirectory": "${workspaceFolder}",
-        "cmake.buildDirectory": "${workspaceFolder}/build",
         "idf.adapterTargetName": "esp32s3",
         "search.exclude": {
             "**/build": true,
@@ -43,7 +42,17 @@
             {
                 "text": "Geriye dönük uyumluluğu bozan değişikliklerde başlıkta türden sonra '!' kullan ve gövdenin sonuna 'BREAKING CHANGE: <açıklama>' satırı ekle. Emoji kullanma."
             }
-        ]
+        ],
+        "cmake.useCMakePresets": "always",
+        "cmake.configureOnOpen": false,
+        "C_Cpp.intelliSenseEngine": "disabled",
+        "clangd.arguments": [
+            "--header-insertion=never",
+            "--background-index"
+        ],
+        "terminal.integrated.env.linux": {
+            "LC_ALL": "C.UTF-8"
+        }
     },
     "extensions": {
         "recommendations": [
@@ -52,6 +61,230 @@
             "ms-vscode.cmake-tools",
             "llvm-vs-code-extensions.vscode-clangd",
             "github.copilot-chat"
+        ]
+    },
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "Sim: yapılandır",
+                "type": "shell",
+                "command": "cmake --preset sim-debug",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": [
+                    "$gcc"
+                ]
+            },
+            {
+                "label": "Sim: derle",
+                "type": "shell",
+                "command": "cmake --build --preset sim-debug",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": [
+                    "$gcc"
+                ],
+                "group": {
+                    "kind": "build",
+                    "isDefault": true
+                }
+            },
+            {
+                "label": "Sim: testler",
+                "type": "shell",
+                "command": "ctest --preset sim-debug",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": [],
+                "group": {
+                    "kind": "test",
+                    "isDefault": true
+                },
+                "dependsOn": [
+                    "Sim: derle"
+                ]
+            },
+            {
+                "label": "Sim: çalıştır",
+                "type": "shell",
+                "command": "build/sim-debug/src/port/pc_sim/esp32s3_lcd_sim",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": [],
+                "dependsOn": [
+                    "Sim: derle"
+                ]
+            },
+            {
+                "label": "Sim: çalıştır (CAN log replay)",
+                "type": "shell",
+                "command": "SIM_CAN_REPLAY=src/app/assets/demo_drive.log build/sim-debug/src/port/pc_sim/esp32s3_lcd_sim",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": [],
+                "dependsOn": [
+                    "Sim: derle"
+                ]
+            },
+            {
+                "label": "ESP32-S3: derle",
+                "type": "shell",
+                "command": "bash -c \". ${env:HOME}/esp/esp-idf/export.sh >/dev/null && idf.py --preset esp32s3-debug build\"",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": [
+                    "$gcc"
+                ],
+                "group": "build"
+            },
+            {
+                "label": "ESP32-S3: derle (release)",
+                "type": "shell",
+                "command": "bash -c \". ${env:HOME}/esp/esp-idf/export.sh >/dev/null && idf.py --preset esp32s3-release build\"",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": [
+                    "$gcc"
+                ],
+                "group": "build"
+            },
+            {
+                "label": "ESP32-S3: yükle + monitör",
+                "type": "shell",
+                "command": "bash -c \". ${env:HOME}/esp/esp-idf/export.sh >/dev/null && idf.py --preset esp32s3-debug -p ${input:serialPort} flash monitor\"",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": []
+            },
+            {
+                "label": "ESP32-S3: monitör",
+                "type": "shell",
+                "command": "bash -c \". ${env:HOME}/esp/esp-idf/export.sh >/dev/null && idf.py --preset esp32s3-debug -p ${input:serialPort} monitor\"",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": []
+            },
+            {
+                "label": "ESP32-S3: menuconfig",
+                "type": "shell",
+                "command": "bash -c \". ${env:HOME}/esp/esp-idf/export.sh >/dev/null && idf.py --preset esp32s3-debug menuconfig\"",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": []
+            },
+            {
+                "label": "ESP32-S3: boyut raporu",
+                "type": "shell",
+                "command": "bash -c \". ${env:HOME}/esp/esp-idf/export.sh >/dev/null && idf.py --preset esp32s3-debug size-components\"",
+                "options": {
+                    "cwd": "${workspaceFolder}",
+                    "env": {
+                        "LC_ALL": "C.UTF-8"
+                    }
+                },
+                "problemMatcher": []
+            }
+        ],
+        "inputs": [
+            {
+                "id": "serialPort",
+                "type": "pickString",
+                "description": "Seri port (USB-UART: ttyUSB*/ttyACM*, dahili USB: ttyACM*)",
+                "options": [
+                    "/dev/ttyACM0",
+                    "/dev/ttyACM1",
+                    "/dev/ttyUSB0",
+                    "/dev/ttyUSB1"
+                ],
+                "default": "/dev/ttyACM0"
+            }
+        ]
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "name": "PC simulator (gdb)",
+                "type": "cppdbg",
+                "request": "launch",
+                "program": "${workspaceFolder}/build/sim-debug/src/port/pc_sim/esp32s3_lcd_sim",
+                "cwd": "${workspaceFolder}",
+                "preLaunchTask": "Sim: derle",
+                "MIMode": "gdb",
+                "environment": [
+                    {
+                        "name": "SIM_CAN_REPLAY",
+                        "value": ""
+                    }
+                ],
+                "setupCommands": [
+                    {
+                        "description": "Pretty printing",
+                        "text": "-enable-pretty-printing",
+                        "ignoreFailures": true
+                    },
+                    {
+                        "description": "FreeRTOS POSIX portu SIGUSR1/SIGALRM kullanır: durdurma",
+                        "text": "handle SIGUSR1 nostop noprint pass",
+                        "ignoreFailures": true
+                    },
+                    {
+                        "description": "tick sinyali",
+                        "text": "handle SIGALRM nostop noprint pass",
+                        "ignoreFailures": true
+                    }
+                ]
+            },
+            {
+                "name": "Birim testi (gdb): soft_display",
+                "type": "cppdbg",
+                "request": "launch",
+                "program": "${workspaceFolder}/build/sim-debug/test/test_soft_display",
+                "cwd": "${workspaceFolder}",
+                "preLaunchTask": "Sim: derle",
+                "MIMode": "gdb"
+            }
         ]
     }
 }

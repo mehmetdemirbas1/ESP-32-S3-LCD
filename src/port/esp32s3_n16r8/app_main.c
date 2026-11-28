@@ -9,6 +9,8 @@
 #include "port/board.h"
 #include "port/osal.h"
 
+void app_main(void); /* called by ESP-IDF, no header */
+
 void app_main(void)
 {
     if (board_init() != STATUS_OK || osal_init() != STATUS_OK ||

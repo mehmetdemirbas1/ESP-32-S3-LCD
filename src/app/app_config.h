@@ -11,7 +11,10 @@
 #define APP_SCREEN_GAUGE_DEMO   2 /* LVGL: needles and text over the background (bringup/gauge_demo.h) */
 #define APP_SCREEN_CLUSTER      3 /* the instrument cluster (ui/cluster_screen.h) */
 
+/* Overridable from the build: cmake -DAPP_SCREEN=0 (CMake cache, src/app/CMakeLists.txt). */
+#ifndef APP_SCREEN
 #define APP_SCREEN APP_SCREEN_CLUSTER
+#endif
 
 /* --- Display layers (doc/display_layers.md) ------------------------------ */
 

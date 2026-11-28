@@ -1,6 +1,6 @@
 # LVGL
 
-LVGL **v9.6.0**, `third_party/lvgl` altında git submodule. Yapılandırma `Core/lib/ui_core/config/lv_conf.h`, köprü kodu `Core/lib/ui_core/` (`lib/ui_core.h`, `lib/ui_needle.h`).
+LVGL **v9.6.0**, `src/lib/lvgl` altında git submodule. Yapılandırma `src/lib/lvgl_conf/lv_conf.h`, köprü kodu `src/lib/core/ui_core/` (`lib/ui_core.h`, `lib/ui_needle.h`).
 
 ## Spike: 8-bit paletli çıkış
 
@@ -13,7 +13,7 @@ Katman 2 piksel başına 1 bayt (L8, 256 renk palet). LVGL'in buna nasıl çizec
 | v8, RGB332 + sabit CLUT | Çalışır ama kanal başına 8 / 8 / 4 seviye, gri rampası yok; kenar yumuşatma kaba. v8 artık bakım modunda. Elendi |
 | **v9, RGB565'e çiz, flush'ta palete çevir (seçilen)** | LVGL en iyi desteklenen formatında çalışır; palet tamamen bize ait kalır; sürüme bağımlılık yok |
 
-Seçilen yol PC'de gerçek kodla doğrulandı: demo ekranı PC simülatöründe çalışıyor (`docs/simulator.md`) ve `ui_core` birim testi şeffaflık, palet eşlemesi ve ibre hareketinde kalıntı kalmaması kurallarını her derlemede kontrol ediyor.
+Seçilen yol PC'de gerçek kodla doğrulandı: demo ekranı PC simülatöründe çalışıyor (`doc/simulator.md`) ve `ui_core` birim testi şeffaflık, palet eşlemesi ve ibre hareketinde kalıntı kalmaması kurallarını her derlemede kontrol ediyor.
 
 ## Nasıl çalışıyor
 
@@ -59,14 +59,14 @@ Faz 13'teki "LVGL döndürme mi sprite mı" kararı için bu, ölçülecek ilk a
 | Ayar | Değer |
 |---|---|
 | Renk formatı | RGB565 (`LV_COLOR_FORMAT_DEFAULT`) |
-| Bellek havuzu | 48 KB, yerleşik ayırıcı, `.large_ram` (DTCM) |
+| Bellek havuzu | 48 KB, yerleşik ayırıcı, dahili RAM (`.bss`) |
 | OS katmanı | Yok (`LV_OS_NONE`), tek task |
 | Tema | Yok; stiller ekranda elle verilir |
 | Widget'lar | label, line, arc, bar, image. Diğerleri kapalı; gerekince `lv_conf.h` içinde açılır |
 | Düzenler (flex, grid), giriş aygıtı, dosya sistemi, görsel çözücüler | Kapalı |
 | Assert | Null ve malloc kontrolleri açık, `assert_fail()`'e gider |
 
-`lv_conf.h` yalnızca LVGL varsayılanından farklı ayarları içerir; tüm seçenekler için `third_party/lvgl/lv_conf_template.h`.
+`lv_conf.h` yalnızca LVGL varsayılanından farklı ayarları içerir; tüm seçenekler için `src/lib/lvgl/lv_conf_template.h`.
 
 ## Fontlar
 
@@ -80,7 +80,7 @@ Montserrat Medium (LVGL deposundan, SIL OFL), 4 bpp.
 | `UI_FONT_VALUE` | 26 px | Rakamlar, boşluk ve `% , - . : C °` | Gösterge değerleri |
 | `UI_FONT_BIG` | 96 px | Rakamlar ve `- .` | Hız ve devir |
 
-Bu fontlar `tools/make_fonts.py` ile üretilir (Node.js ister, `npx lv_font_conv` kullanır) ve `Core/lib/ui_core/fonts/` altına yazılır:
+Bu fontlar `tools/make_fonts.py` ile üretilir (Node.js ister, `npx lv_font_conv` kullanır) ve `src/lib/core/ui_core/fonts/` altına yazılır:
 
 ```
 python tools/make_fonts.py
@@ -118,4 +118,4 @@ lvgl: pool ... of ... B used (max ...), ... areas / ... px per s
 task ui       stack free min ... B
 ```
 
-`draw_max`, tearing penceresiyle (60 Hz'de ~8.3 ms, `docs/display_layers.md`) karşılaştırılır. Havuz kullanımı gerçek gösterge ekranında (Faz 13) da düşük kalırsa `LV_MEM_SIZE` 32 KB'a indirilebilir.
+`draw_max`, tearing penceresiyle (60 Hz'de ~8.3 ms, `doc/display_layers.md`) karşılaştırılır. Havuz kullanımı gerçek gösterge ekranında (Faz 13) da düşük kalırsa `LV_MEM_SIZE` 32 KB'a indirilebilir.

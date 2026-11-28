@@ -51,6 +51,14 @@ static const UBaseType_t s_prio_map[] = {
 
 #define START_BIT BIT0
 
+/*
+ * The stack sizes in app_config.h were measured on a Cortex-M7. Xtensa code
+ * needs more (register-window spill areas, larger call frames) and ESP-IDF's
+ * C library formats with more stack: every task gets 1.5x + 1 KB. The
+ * monitor task logs the head-room left, to tune the sizes from real figures.
+ */
+#define STACK_BYTES(requested) ((requested) + (requested) / 2u + 1024u)
+
 static StaticEventGroup_t s_start_group_mem;
 static EventGroupHandle_t s_start_group;
 static portMUX_TYPE       s_critical_mux = portMUX_INITIALIZER_UNLOCKED;
@@ -160,8 +168,9 @@ status_t osal_task_create(osal_task_t *task, const char *name, osal_task_fn_t fn
         start->fn  = fn;
         start->arg = arg;
         /* No core affinity: the SMP scheduler balances both cores. */
-        if (xTaskCreatePinnedToCore(task_trampoline, name, (uint32_t)stack_bytes, start,
-                                    s_prio_map[prio], &handle, tskNO_AFFINITY) != pdPASS) {
+        if (xTaskCreatePinnedToCore(task_trampoline, name, (uint32_t)STACK_BYTES(stack_bytes),
+                                    start, s_prio_map[prio], &handle,
+                                    tskNO_AFFINITY) != pdPASS) {
             return STATUS_NO_MEMORY;
         }
     }

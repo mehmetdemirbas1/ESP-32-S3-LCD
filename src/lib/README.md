@@ -2,10 +2,16 @@
 
 Kütüphaneler.
 
-- Dış kütüphaneler (LVGL, Unity vb.) **git submodule** olarak, bir etikete
-  sabitlenerek eklenir ve değiştirilmez. Ayarları (`lv_conf.h` vb.) kütüphane
-  klasörünün dışında tutulur.
-- Projeye ait donanımdan bağımsız modüller (log, gfx, CAN çözücü ...) de burada yer alır.
+| Klasör | Ne | Sürüm |
+|---|---|---|
+| `core/` | Projenin donanımdan bağımsız modülleri: log, gfx, ui_core (LVGL köprüsü, ibre, sönümleyici), CAN çözücü / log / yazılım kaynakları, vehicle_data. CMake hedefi `lib_core` | |
+| `lvgl_conf/` | LVGL'in proje yapılandırması (`lv_conf.h`, `lv_port_defs.h`) ve derlemesi (CMake hedefi `lvgl`; kart ve simülatör aynı ayarla) | |
+| `lvgl/` | submodule | v9.6.0 |
+| `FreeRTOS-Kernel/` | submodule; yalnızca PC simülatörü (POSIX portu). Kartta ESP-IDF'in FreeRTOS'u kullanılır | V11.3.3 |
+| `SDL/` | submodule; simülatör penceresi | release-3.4.20 |
+| `Unity/` | submodule; birim testleri | v2.7.0 |
+
+Sürümler STM32 projesiyle aynıdır. Dış kütüphaneler **git submodule** olarak, bir etikete sabitlenerek eklenir ve içlerinde değişiklik yapılmaz; ayarları kütüphane klasörünün dışında tutulur.
 
 Submodule eklemek:
 
@@ -14,14 +20,3 @@ git submodule add <url> src/lib/<ad>
 git -C src/lib/<ad> checkout <etiket>
 git add src/lib/<ad>
 ```
-
-## Submodule'ler
-
-| Klasör | Sürüm (etiket) | Kullanım |
-|---|---|---|
-| `FreeRTOS-Kernel` | V11.3.3 | PC simülatörü (POSIX portu). Kartta ESP-IDF'in kendi FreeRTOS'u kullanılır |
-| `lvgl` | v9.6.0 | Grafik arayüz |
-| `SDL` | release-3.4.20 | PC simülatörü penceresi |
-| `Unity` | v2.7.0 | Birim testleri (PC) |
-
-Sürümler STM32 projesiyle aynıdır.
