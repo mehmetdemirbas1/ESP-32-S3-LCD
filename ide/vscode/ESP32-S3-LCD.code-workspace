@@ -1,0 +1,57 @@
+{
+    "folders": [
+        {
+            "name": "ESP32-S3-LCD",
+            "path": "../.."
+        }
+    ],
+    "settings": {
+        "files.encoding": "utf8",
+        "files.eol": "\n",
+        "files.trimTrailingWhitespace": true,
+        "files.insertFinalNewline": true,
+        "files.associations": {
+            "*.h": "c"
+        },
+        "C_Cpp.default.cStandard": "c11",
+        "cmake.sourceDirectory": "${workspaceFolder}",
+        "cmake.buildDirectory": "${workspaceFolder}/build",
+        "idf.adapterTargetName": "esp32s3",
+        "search.exclude": {
+            "**/build": true,
+            "src/lib/{FreeRTOS-Kernel,lvgl,SDL,Unity}/**": true
+        },
+        "idf.espIdfPath": "${env:HOME}/esp/esp-idf",
+        "idf.toolsPath": "${env:HOME}/.espressif",
+        "idf.currentSetup": "${env:HOME}/esp/esp-idf",
+        "github.copilot.chat.commitMessageGeneration.instructions": [
+            {
+                "text": "Commit mesajını Türkçe yaz. Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) doğru kullan; ASCII'ye çevirme. Kod öğeleri (fonksiyon, dosya, makro, Kconfig adları) özgün yazımıyla ve `ters tırnak` içinde kalır."
+            },
+            {
+                "text": "Başlık biçimi: `<tür>(<kapsam>): <özet>`. Tür İngilizce Conventional Commits türüdür: feat, fix, refactor, perf, docs, test, build, chore, style. Kapsam değişikliğin katmanıdır: app, lib, port, hw, vendor, doc, tools, cmake, ide, deps. Birden fazla katman değiştiyse en önemlisini yaz, kapsam belirsizse parantezi tamamen kaldır."
+            },
+            {
+                "text": "Özet emir kipinde, küçük harfle başlar, sonunda nokta yoktur ve başlığın tamamı en fazla 72 karakterdir. Örnek: `feat(hw): RGB LCD panel sürücüsünü ekle`, `fix(port): PSRAM framebuffer hizalamasını düzelt`, `docs(doc): pinout tablosunu güncelle`. 'Güncellemeler', 'düzeltmeler', 'değişiklikler yapıldı' gibi belirsiz özetler yazma."
+            },
+            {
+                "text": "Tek satırla anlatılamayan değişikliklerde başlıktan sonra bir boş satır bırak ve gövde yaz. Gövde satırları en fazla 72 karakter olsun. Gövdede ne yapıldığını değil, neden yapıldığını ve önemli sonuçlarını anlat; birden fazla madde varsa '- ' ile listele. Kodu satır satır tekrar etme."
+            },
+            {
+                "text": "Proje kuralları: src/app donanımdan bağımsızdır; app içine ESP-IDF, FreeRTOS veya hw başlığı giriyorsa bunu gövdede açıkça belirt. Pin değişikliklerinde eski ve yeni GPIO numarasını yaz. Submodule güncellemelerinde `deps` kapsamını kullan ve eski → yeni etiketi yaz (örnek: `build(deps): lvgl v9.6.0 → v9.7.0`)."
+            },
+            {
+                "text": "Geriye dönük uyumluluğu bozan değişikliklerde başlıkta türden sonra '!' kullan ve gövdenin sonuna 'BREAKING CHANGE: <açıklama>' satırı ekle. Emoji kullanma."
+            }
+        ]
+    },
+    "extensions": {
+        "recommendations": [
+            "espressif.esp-idf-extension",
+            "ms-vscode.cpptools",
+            "ms-vscode.cmake-tools",
+            "llvm-vs-code-extensions.vscode-clangd",
+            "github.copilot-chat"
+        ]
+    }
+}

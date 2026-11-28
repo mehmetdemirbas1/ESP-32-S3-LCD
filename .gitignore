@@ -1,0 +1,18 @@
+# Derleme çıktıları
+build/
+build-*/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+
+# IDE / araç
+.cache/
+.vscode/
+*.code-workspace.bak
+__pycache__/
+*.pyc
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
