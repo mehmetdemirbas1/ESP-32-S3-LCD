@@ -10,7 +10,7 @@ Yalnızca yapılacaklar listesi: biten madde işaretlenir. Açıklamalar ilgili 
 - [x] Tek CMake ağacı: ESP-IDF derlemesi ve PC simülatörü aynı kütüphane hedeflerini kullanır (`cmake/project.cmake`)
 - [x] Preset'ler: `esp32s3-debug`, `esp32s3-release`, `sim-debug`, `sim-release`
 - [x] VS Code çalışma alanı: görevler, simülatör hata ayıklama, clangd
-- [ ] Kullanıcıyı `uucp` grubuna ekle (seri port erişimi)
+- [x] Kullanıcıyı `uucp` grubuna ekle (seri port erişimi), OpenOCD udev kuralı (`tools/setup_linux_host.sh`)
 
 ## STM32'den taşıma
 
@@ -23,7 +23,7 @@ Yalnızca yapılacaklar listesi: biten madde işaretlenir. Açıklamalar ilgili 
 
 ## Kartta doğrulama
 
-- [ ] Yükle, seri konsolda açılış logu (`board`, `display`, `screen`)
+- [x] Yükle, seri konsolda açılış logu (`board`, `display`, `screen`): 2026-11-28, panic yok, 24.5 fps, CPU %7–13
 - [ ] `APP_SCREEN=0` test deseni: renk döngüsü + çubuklar (`src/app/bringup/display_test.h`); her ESP veri hattı doğru çubuğu yakıyor
 - [ ] Görüntü kararlı değilse: PCLK kenarı (`BOARD_LCD_PCLK_ACTIVE_NEG`), piksel saati
 - [ ] L/R, U/D yönü doğru

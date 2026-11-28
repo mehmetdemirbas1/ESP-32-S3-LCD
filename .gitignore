@@ -8,7 +8,8 @@ sdkconfig.old
 
 # IDE / araç
 .cache/
-.vscode/
+.vscode/*
+!.vscode/launch.json
 *.code-workspace.bak
 __pycache__/
 *.pyc

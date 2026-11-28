@@ -6,7 +6,7 @@ STM32 sürümünden kalan ve hâlâ geçerli olanlar korunmuş, STM32'ye özgü 
 
 | # | Konu | Etki | Ne zaman çözülür |
 |---|---|---|---|
-| 1 | ESP32-S3 portu derleniyor (debug + release) ama **kartta hiç çalıştırılmadı**. Simülatör aynı uygulamayı, LVGL'i ve aynı yazılım birleştiriciyi çalıştırıyor | Açılışta veya ilk karede beklenmeyen hata çıkabilir (panic → seri portta neden + backtrace) | Karta ilk yüklemede (`doc/todo.md`) |
+| 1 | Firmware kartta çalışıyor (2026-11-28: panic yok, 24.5 fps, birleştirme en uzun 11.6 ms, CPU %7–13); paneldeki görüntü henüz kullanıcıyla doğrulanmadı | Renk / kenar / yön hataları ancak panelde görülür | İlk görüntü kontrolünde |
 | 2 | Piksel saati 21 MHz (panel tipik 51.2 MHz, 60 Hz için alt sınır 40.8 MHz). 24.6 Hz tazelemeyi panelin kabul edip etmediği, titreme olup olmadığı bilinmiyor | Titreme / görüntü yok; o zaman saat yükseltilir veya porch'lar kısaltılır (DE modunda th ≥ 1114, tv ≥ 610 → 21 MHz'de ~31 Hz) | İlk görüntüde |
 | 3 | PSRAM bant genişliği: piksel saati yükseldikçe LCD_CAM ve CPU PSRAM'i paylaşır; bounce buffer yetişmezse görüntü kayar. ESP-IDF underrun sayacı vermiyor | Kayan / yırtılan görüntü | `BOARD_LCD_PCLK_HZ` adım adım yükseltilerek |
 | 4 | DCLK örnekleme kenarı modülde bilinmiyor (IC varsayılanı düşen kenar; yazılım veriyi yükselen kenarda değiştiriyor) | Yanlış kenarda renklerde parlayan pikseller | İlk görüntüde; `BOARD_LCD_PCLK_ACTIVE_NEG 1` denenir |

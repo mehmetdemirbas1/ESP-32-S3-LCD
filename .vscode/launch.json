@@ -1,0 +1,26 @@
+{
+    // ESP-IDF eklentisinin "Launch debug" dugmesi bu dosyayi arar.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // ESP32-S3 dahili USB-JTAG uzerinden: OpenOCD'yi eklenti baslatir
+            // (board/esp32s3-builtin.cfg, CMakePresets.json -> vendor), GDB baglanir.
+            "type": "gdbtarget",
+            "request": "attach",
+            "name": "ESP32-S3: debug (OpenOCD, USB-JTAG)"
+        },
+        {
+            "name": "PC simulator (gdb)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/sim-debug/src/port/pc_sim/esp32s3_lcd_sim",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "setupCommands": [
+                { "text": "-enable-pretty-printing", "ignoreFailures": true },
+                { "description": "FreeRTOS POSIX portu", "text": "handle SIGUSR1 nostop noprint pass", "ignoreFailures": true },
+                { "description": "tick sinyali", "text": "handle SIGALRM nostop noprint pass", "ignoreFailures": true }
+            ]
+        }
+    ]
+}
