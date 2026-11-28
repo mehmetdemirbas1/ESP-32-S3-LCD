@@ -1,0 +1,39 @@
+# Açık konular ve riskler
+
+
+| # | Konu | Etki | Ne zaman çözülür |
+|---|---|---|---|
+| 1 | Bias kartı (AVDD/VGH/VGL/VCOM) elde yok; izin verilen aralıklar belli ama modüle özgü AVDD ve VCOM değeri HTDisplay'den doğrulanmadı | Ekran bunlar olmadan görüntü vermez | Kart temin edilince |
+| 2 | DCLK örnekleme kenarı modülde belli değil (IC varsayılanı düşen kenar) | Yanlış kenarda renklerde parazit / titreme | Faz 4, panelde denenerek |
+| 3 | 1024x600 @ 60 Hz yaklaşık 50 MHz DCLK ister; jumper kablolarla sinyal bütünlüğü zayıf | Görüntüde parazit, kayma; düşük kare hızına razı olunabilir | Faz 4 |
+| 4 | Flash'tan LTDC okumasında yüksek piksel saatinde FIFO underrun; kartta henüz ölçülmedi (L8 ve RGB565, `monitor` logundaki `underrun`) | Katman 1 formatı / DCLK kısıtlanır; varsayılan L8 | Faz 5 yazılımı kartta çalıştırılınca |
+| 5 | RAM çok dar: Katman 2 penceresi 384 KB (1024x384) ile SRAM1+SRAM2'nin tamamını kullanıyor; LVGL DTCM'de 68 KB (havuz 48 KB), DTCM'de ~18 KB boş (`docs/ram_budget.md`) | Pencere büyütülemez; LVGL havuzu yetmezse widget / özellik kısılır; RTOS heap'i veya yığınları büyütmek için yer az | Kartta `monitor` ölçümüyle |
+| 6 | LVGL 8-bit çıkışı çözüldü (RGB565'e çizim + flush'ta palete çevirme, `docs/lvgl.md`) ve PC simülatöründe çalışıyor; kartta ve panelde henüz çalıştırılmadı | Çizim süresi tearing penceresini aşarsa kare başına çizilen alan kısılır | Karta ilk yüklemede |
+| 7 | R0, R1, R3 kart üstü parçalarla paylaşılıyor (Ethernet PHY, LD1); SB182, SB160, SB120 açılması öneriliyor | Açılmazsa bu üç bitte bozulma olabilir | Faz 4 |
+| 8 | Tek buffer (çift buffer için RAM yok); çizim vsync ile eşlendi ama yalnızca tarama pencereye dönmeden (60 Hz'de ~8 ms) biten çizim yırtılmaz | Büyük alan yenilemelerinde tearing | Panelde demo ile, sonra Faz 7'de LVGL ile |
+| 9 | Dinamik alan tek dikdörtgen pencere ile sınırlı. Gösterge ekranında çözüldü: pencere dışındaki hareketli öğeler (yaylar, lambalar, kapı) palet animasyonuyla, pencere 1024x384 (`docs/display_layers.md`) | Pencere dışına yeni bir sayısal değer eklenemez; yalnızca rengi değişen öğe eklenebilir (palette 2 boş giriş) | Faz 13 |
+| 10 | Gösterge soketindeki pin çıkışı ve ağlar Tipo servis kılavuzundan bulundu (C-CAN 500k + BH-CAN 125k, ikisi de 120 Ω sonlandırmalı yüksek hızlı CAN; `docs/vehicle_fiat_egea.md`), ama tek kaynak, model yılı belirsiz ve pin–işlev eşleşmesi metin çıkarımından | Yanlış pine bağlanma; transceiver seçimi buna bağlı | Faz 11: araçta multimetre + osiloskopla |
+| 12 | Orijinal gösterge tamamen sökülürse araç onun mesajlarını bekleyebilir; "asla TX yok" kararı ile çelişir. Araştırmaya göre ayrıca: C-CAN hava yastığı modülüne gösterge soketi üzerinden geçiyor (gösterge yokken köprü gerekebilir), BH-CAN'in bir sonlandırması göstergenin içinde. İmmobilizer göstergede değil (ECM + BCM) | Arıza kayıtları / uyarılar, airbag iletişim hatası; göstergenin mesajlarını taklit etmek (TX) gerekebilir | Faz 11 |
+| 13 | Kilometre sayacı ve yasal zorunlu göstergeler (hız, uyarı lambaları) orijinal göstergede. Kilometrenin BCM'de mi IPC'de mi tutulduğu bulunamadı | Tam değişim muayene/yasal ve güvenlik sorunu doğurabilir; gösterge sökülüyken kilometre ilerlemeyebilir | Faz 11 |
+| 14 | Açık karar: önce orijinal gösterge takılıyken paralel dinleme (önerilen), tam değişim sonraki adım | Tur 2'nin kapsamını belirler | Faz 11 |
+| 11 | Datasheet "preliminary" (V0), bazı değerler TBD | Akım tüketimi vb. ölçülerek bulunacak | Faz 4 |
+| 15 | L/R ve U/D seviyeleri modül datasheet'inde yok; IC varsayılanları kullanıldı | Görüntü ters çıkabilir, strap değiştirilir | Faz 4 |
+| 16 | Eldeki arka ışık sürücüsünün modeli ve 19.2 V / 200 mA uygunluğu bilinmiyor | Yanlış akım LED ömrünü kısaltır veya panele zarar verir | Kullanıcı doğrulayacak |
+| 17 | Güç sırasında adımlar arası süreler datasheet'te yok; yazılımdaki gecikmeler temkinli seçim | Gerekirse ölçülerek ayarlanır | Faz 4 |
+| 18 | İlk denemede kullanılacak 25 MHz piksel saati IC'nin 60 Hz alt sınırının (40.8 MHz) altında | Panel düşük hızda görüntü vermeyebilir; o zaman doğrudan 40+ MHz denenir | Faz 4 |
+| 19 | LTDC `PCPOL` bitinin hangi kenara karşılık geldiği koddaki varsayım (IPC = veri yükselen kenarda geçerli); ölçülmedi | Kenar ters ise `hal_display_ltdc.c` içindeki eşleme çevrilir | Faz 4, osiloskopla |
+| 20 | Arka ışık PWM frekansı 1 kHz varsayıldı | Sürücünün dimming girişine uymayabilir | Sürücü doğrulanınca |
+| 21 | Faz 5 / Faz 6 yazılımı (FreeRTOS, çift katman, MPU/cache, TIM6 zaman tabanı) derleniyor ama kartta hiç çalıştırılmadı | Açılışta veya ilk karede beklenmeyen hata çıkabilir | Karta ilk yüklemede (`Todo.md` doğrulama maddeleri) |
+| 22 | LTDC'nin L8 formatında color key'i palet aramasından önce mi sonra mı karşılaştırdığı doğrulanmadı; palet iki duruma da uyacak şekilde kuruldu (indeks 0 = 0x000000, başka siyah yok). Color key'li katmanda harmanlama piksel alfasıyla (PAxCA) yapılıyor; bu da panelde görülmedi | Yanlışsa şeffaf alan opak siyah görünür | Panelde demo ile |
+| 23 | Şeffaflık yöntemi geçici olarak L8 + color key; AL44 yolu yazılı ama panelde karşılaştırılmadı | Kenar yumuşatma kalitesi / renk sayısı dengesi | Panelde demo ile, kesin karar Faz 7 |
+| 24 | Framebuffer cache'siz bölgede: yazma hızlı, okuma yavaş. LVGL framebuffer'dan okumuyor (kendi tamponunda çizip yalnızca yazıyor), etki beklenmiyor ama ölçülmedi | Çizim süresi uzayabilir | Kartta `draw_max` ölçümü |
+| 26 | LVGL'de siyah = şeffaf; kenar yumuşatma siyaha doğru soluyor | Açık renkli arka plan görselinde yazı kenarında koyu hale; opak siyah LVGL ile çizilemez | Faz 13 arka plan tasarımında dikkate alınır |
+| 28 | Simülatör zamanlama, öncelik, yığın / heap sınırı ve LTDC ayrıntılarını (underrun, senkron satırı, color key sırası) modellemiyor (`docs/simulator.md`) | PC'de çalışan UI kartta yavaş kalabilir veya yığın taşırabilir | Her UI değişikliği kartta da ölçülür |
+| 27 | UI paleti 6x6x6 küp + gri rampa; LVGL renkleri en yakın girişe yuvarlanıyor | Tema renkleri tam tutmayabilir, renk geçişlerinde bantlanma | Faz 13: tema renkleri paletin 8–15 girişlerine eklenir |
+| 29 | ST-LINK/V2-1 sanal seri portunun 2 Mbaud'u taşıdığı doğrulanmadı; CAN log akışı buna göre tasarlandı (`docs/can.md`) | Taşımazsa yoğun hatta çerçeve düşer (`log_dropped`) | Kartta `APP_CONSOLE_BAUDRATE 2000000u` ile; olmazsa 921 600 veya USB CDC |
+| 30 | bxCAN sürücüsü (`hal_can_bxcan.c`) yalnızca derleniyor; kartta loopback ve tezgah testi yapılmadı | Bit zamanlama / filtre / kesme hatası araçta ilk denemede çıkar | Faz 9 tezgah testi (`docs/can.md`) |
+| 31 | Egea için açık mesaj veritabanı yok; `g_vehicle_fiat_egea` tablosu boş. En yakın açık tablo Jeep Wrangler JL'ye ait (hipotez) | Gösterge araçta veri gösteremez | Faz 11 kayıt ve tersine mühendislik |
+| 32 | Kartta tek CAN denetleyici (CAN1) kullanılıyor; kapı, lamba, dış sıcaklık gibi gövde verisi büyük olasılıkla BH-CAN'de (125k) | C-CAN'den gelmeyen sinyaller için CAN2 + ikinci transceiver gerekir | Faz 11 kayıtlarından sonra |
+| 33 | Uygulamanın varsayılan CAN kaynağı çerçeve üreteci ve demo tablosu (`APP_CAN_SOURCE_SIM`, `g_vehicle_demo`) | Araçta kart, kaynağı değiştirmeden uydurma veri gösterir | Araca bağlanırken `app_config.h`: `APP_CAN_SOURCE_BOARD` + `g_vehicle_fiat_egea` |
+| 34 | Palet animasyonu: CLUT girişleri LTDC yeniden yükleme kesmesinde (RRIF, dikey boşluk) yazılıyor; kartta denenmedi. Ayrıca RAM düzeni değişti (framebuffer 0x20020000'dan 384 KB, MPU 512 KB bölge + 2 alt bölge kapalı) | Yanlışsa yaylar / lambalar titrer, yırtılır veya renk almaz; MPU hatası açılışta HardFault | Karta ilk yüklemede |
+| 35 | Gösterge tasarımındaki bazı değerler (anlık/ortalama tüketim, menzil, TRIP A/B, yağ sıcaklığı, saat) orijinal göstergenin yol bilgisayarında hesaplanıyor olabilir; CAN'de hazır bulunmayabilir | Bulunamazsa kart kendisi hesaplamalı (TRIP'ler için kalıcı bellek gerekir) | Faz 11 kayıtlarından sonra |

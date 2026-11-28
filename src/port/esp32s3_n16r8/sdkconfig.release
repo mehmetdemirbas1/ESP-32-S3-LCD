@@ -1,0 +1,4 @@
+# Release build: added on top of sdkconfig.defaults (preset esp32s3-release).
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+# Defines NDEBUG: the project's ASSERT() is compiled out, as in the STM32 release build.
+CONFIG_COMPILER_OPTIMIZATION_ASSERTIONS_DISABLE=y
