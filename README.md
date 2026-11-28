@@ -29,7 +29,8 @@ src/
     api/          katmanlar arası arayüzler: board, hal_*, osal, panel_desc, status
     common/       ortak FreeRTOS osal
     esp32s3_n16r8/  kart: pinler, ayarlar, app_main, sdkconfig, bölüm tablosu
-    pc_sim/       simülatör: main, FreeRTOSConfig.h, host yapıştırıcısı
+    pc_sim/       simülatör: board, FreeRTOSConfig.h, host yapıştırıcısı
+  main.c          ortak giriş: board_init → osal_init → app_init → osal_start
 test/             birim testleri (Unity + CTest, PC'de)
 tools/            görsel → C, font üretimi, gösterge arka planı, CAN kayıt / dönüştürme
 cmake/            ortak CMake ayarları (cmake/project.cmake)
@@ -75,6 +76,10 @@ Doğrudan `cmake --preset esp32s3-debug && cmake --build --preset esp32s3-debug`
 Gösterilen ekran derlemede seçilebilir: `-DAPP_SCREEN=0` test deseni, `1` katman demosu, `2` LVGL demosu, `3` gösterge (varsayılan, `src/app/app_config.h`).
 
 VS Code: `ide/vscode/ESP32-S3-LCD.code-workspace` dosyasını açın. Görevler: `Sim: derle / testler / çalıştır`, `ESP32-S3: derle / yükle + monitör / menuconfig`. Hata ayıklama: "PC simulator (gdb)".
+
+ESP-IDF eklentisi (v2.x) kurulumu `~/.espressif/tools/eim_idf.json` dosyasından ve `~/.espressif/tools/activate_idf_v6.1.1.sh` betiğinden okur (ikisi de depo dışında, bu makinede elle oluşturuldu; betik `LC_ALL=C.UTF-8` de verir). Durum çubuğundaki proje yapılandırması `CMakePresets.json`'daki `esp32s3-debug` / `esp32s3-release`'tir. Seri port için kullanıcı `uucp` grubunda olmalı; QEMU düğmesi için `libslirp` paketi gerekir.
+
+GitHub: `origin` = https://github.com/mehmetdemirbas1/ESP-32-S3-LCD (git kimlik bilgisini `gh` verir).
 
 ## Durum
 

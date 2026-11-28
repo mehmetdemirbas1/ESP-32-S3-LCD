@@ -18,7 +18,33 @@
             "cacheVariables": {
                 "PORT": "esp32s3_n16r8",
                 "IDF_TARGET": "esp32s3",
-                "BUILD_VARIANT": "debug"
+                "BUILD_VARIANT": "debug",
+                "SDKCONFIG": "build/esp32s3-debug/sdkconfig",
+                "SDKCONFIG_DEFAULTS": "src/port/esp32s3_n16r8/sdkconfig.defaults"
+            },
+            "vendor": {
+                "espressif/vscode-esp-idf": {
+                    "settings": [
+                        {
+                            "type": "openOCD",
+                            "value": {
+                                "debugLevel": 2,
+                                "configs": [
+                                    "board/esp32s3-builtin.cfg"
+                                ],
+                                "args": []
+                            }
+                        },
+                        {
+                            "type": "flashBaudRate",
+                            "value": "460800"
+                        },
+                        {
+                            "type": "monitorBaudRate",
+                            "value": "115200"
+                        }
+                    ]
+                }
             }
         },
         {
@@ -33,7 +59,33 @@
             "cacheVariables": {
                 "PORT": "esp32s3_n16r8",
                 "IDF_TARGET": "esp32s3",
-                "BUILD_VARIANT": "release"
+                "BUILD_VARIANT": "release",
+                "SDKCONFIG": "build/esp32s3-release/sdkconfig",
+                "SDKCONFIG_DEFAULTS": "src/port/esp32s3_n16r8/sdkconfig.defaults;src/port/esp32s3_n16r8/sdkconfig.release"
+            },
+            "vendor": {
+                "espressif/vscode-esp-idf": {
+                    "settings": [
+                        {
+                            "type": "openOCD",
+                            "value": {
+                                "debugLevel": 2,
+                                "configs": [
+                                    "board/esp32s3-builtin.cfg"
+                                ],
+                                "args": []
+                            }
+                        },
+                        {
+                            "type": "flashBaudRate",
+                            "value": "460800"
+                        },
+                        {
+                            "type": "monitorBaudRate",
+                            "value": "115200"
+                        }
+                    ]
+                }
             }
         },
         {

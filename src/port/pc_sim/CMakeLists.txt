@@ -22,7 +22,7 @@ add_subdirectory(${CMAKE_SOURCE_DIR}/src/hw/sim ${CMAKE_BINARY_DIR}/src/hw/sim)
 
 # --- The executable ---------------------------------------------------------
 add_executable(${PROJECT_NAME}
-    main.c
+    ${CMAKE_SOURCE_DIR}/src/main.c
     board.c
     sim_host.c
     hal_time_posix.c

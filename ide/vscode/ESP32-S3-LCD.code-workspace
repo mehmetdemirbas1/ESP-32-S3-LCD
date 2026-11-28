@@ -15,14 +15,11 @@
         },
         "C_Cpp.default.cStandard": "c11",
         "cmake.sourceDirectory": "${workspaceFolder}",
-        "idf.adapterTargetName": "esp32s3",
         "search.exclude": {
             "**/build": true,
             "src/lib/{FreeRTOS-Kernel,lvgl,SDL,Unity}/**": true
         },
-        "idf.espIdfPath": "${env:HOME}/esp/esp-idf",
-        "idf.toolsPath": "${env:HOME}/.espressif",
-        "idf.currentSetup": "${env:HOME}/esp/esp-idf",
+        "idf.currentSetup": "/home/blessed/esp/esp-idf",
         "github.copilot.chat.commitMessageGeneration.instructions": [
             {
                 "text": "Commit mesajını Türkçe yaz. Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) doğru kullan; ASCII'ye çevirme. Kod öğeleri (fonksiyon, dosya, makro, Kconfig adları) özgün yazımıyla ve `ters tırnak` içinde kalır."
@@ -52,7 +49,27 @@
         ],
         "terminal.integrated.env.linux": {
             "LC_ALL": "C.UTF-8"
-        }
+        },
+        "idf.eimIdfJsonPath": "/home/blessed/.espressif/tools/eim_idf.json",
+        "idf.flashType": "UART",
+        "idf.customExtraVars": {
+            "LC_ALL": "C.UTF-8"
+        },
+        "idf.showOnboardingOnInit": false,
+        "idf.saveLastProjectConfiguration": true,
+        "idf.enableIdfComponentManager": false,
+        "git.enableSmartCommit": true,
+        "git.confirmSync": false,
+        "git.autofetch": true,
+        "git.pruneOnFetch": true,
+        "git.branchProtection": [],
+        "git.showActionButton": {
+            "commit": true,
+            "publish": true,
+            "sync": true
+        },
+        "github.gitAuthentication": true,
+        "git.terminalAuthentication": true
     },
     "extensions": {
         "recommendations": [
@@ -60,7 +77,8 @@
             "ms-vscode.cpptools",
             "ms-vscode.cmake-tools",
             "llvm-vs-code-extensions.vscode-clangd",
-            "github.copilot-chat"
+            "github.copilot-chat",
+            "github.vscode-pull-request-github"
         ]
     },
     "tasks": {

@@ -67,10 +67,10 @@ Her modül kendi klasöründe ve kendi `.c` / `.h` dosyalarında durur; bir katm
 
 ## Proje düzeni
 
-- Giriş sırası her portta aynıdır: `board_init()`, `osal_init()`, `app_init()`, `osal_start()` (`src/port/pc_sim/main.c`, `src/port/esp32s3_n16r8/app_main.c`). Kart başlatma `board_init()` arkasındadır; `app_init()` yalnızca task oluşturur, aygıtlar task içinde başlatılır.
+- Giriş sırası her portta aynıdır: `board_init()`, `osal_init()`, `app_init()`, `osal_start()` ve tek bir dosyadadır: `src/main.c` (ESP32-S3'te `app_main()` yalnızca `main()`i çağırır). Kart başlatma `board_init()` arkasındadır; `app_init()` yalnızca task oluşturur, aygıtlar task içinde başlatılır.
 - Bir kartın her şeyi kendi port klasöründedir (`src/port/<kart>/`):
   - `board.c` aygıt tablosu ve sürücü yapılandırması, `board_pins.h` pin haritası (pinlerin atandığı tek yer), `board_config.h` ayarlanabilir değerler
-  - giriş (`app_main.c` / `main.c`), `hal_time_*.c`
+  - ESP32-S3: `app_main.c` (yalnızca `main()` çağrısı); `hal_time_*.c`
   - ESP32-S3: `sdkconfig.defaults`, `sdkconfig.release`, `partitions.csv`, ESP-IDF bileşeni `CMakeLists.txt`
   - simülatör: `FreeRTOSConfig.h`, host yapıştırıcısı (`sim_host.c`)
 - osal ortaktır: `src/port/common/osal_freertos.c`.

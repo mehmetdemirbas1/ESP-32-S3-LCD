@@ -20,7 +20,8 @@ src/lib/{FreeRTOS-Kernel,lvgl,SDL,Unity}   submodule (V11.3.3, v9.6.0, 3.4.20, v
 src/port/api/             port_api: board.h, hal_*.h, osal.h, panel_desc.h, status.h
 src/port/common/          osal_freertos.c (ESP-IDF + POSIX ortak)
 src/port/esp32s3_n16r8/   tek ESP-IDF bileşeni: app_main, board, pins, config, sdkconfig.defaults/.release, partitions.csv
-src/port/pc_sim/          simülatör: main, board, FreeRTOSConfig.h, sim_host.c
+src/port/pc_sim/          simülatör: board, FreeRTOSConfig.h, sim_host.c
+src/main.c                ortak giriş (ESP: app_main → main)
 src/hw/common/            soft_display (katman birleştirici)
 src/hw/panels/            ht0700ei02a.c
 src/hw/esp32s3/           esp_rgb_panel, esp_twai_can, esp_console

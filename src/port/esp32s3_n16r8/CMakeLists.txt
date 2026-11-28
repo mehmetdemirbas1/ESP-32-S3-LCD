@@ -8,6 +8,7 @@
 idf_component_register(
     SRCS
         app_main.c
+        ../../main.c
         board.c
         hal_time_esp.c
         ../common/osal_freertos.c

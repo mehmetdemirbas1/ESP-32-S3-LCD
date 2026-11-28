@@ -31,14 +31,20 @@ else()
     endif()
 
     # Board settings: sdkconfig.defaults of the port, plus sdkconfig.release
-    # for the release build (BUILD_VARIANT, set by the CMake preset).
+    # for the release build. The CMake presets pass SDKCONFIG_DEFAULTS and
+    # SDKCONFIG (that is also what the VS Code ESP-IDF extension reads and
+    # passes on); without them BUILD_VARIANT decides.
     set(BUILD_VARIANT "debug" CACHE STRING "debug or release (sdkconfig.release of the port)")
-    set(SDKCONFIG_DEFAULTS ${PORT_DIR}/sdkconfig.defaults)
-    if(BUILD_VARIANT STREQUAL "release" AND EXISTS ${PORT_DIR}/sdkconfig.release)
-        list(APPEND SDKCONFIG_DEFAULTS ${PORT_DIR}/sdkconfig.release)
+    if(NOT SDKCONFIG_DEFAULTS)
+        set(SDKCONFIG_DEFAULTS ${PORT_DIR}/sdkconfig.defaults)
+        if(BUILD_VARIANT STREQUAL "release" AND EXISTS ${PORT_DIR}/sdkconfig.release)
+            list(APPEND SDKCONFIG_DEFAULTS ${PORT_DIR}/sdkconfig.release)
+        endif()
     endif()
     # The generated sdkconfig stays in the build folder, not in the source tree.
-    set(SDKCONFIG ${CMAKE_BINARY_DIR}/sdkconfig)
+    if(NOT SDKCONFIG)
+        set(SDKCONFIG ${CMAKE_BINARY_DIR}/sdkconfig)
+    endif()
 
     # Our only ESP-IDF component is the board port; it builds the rest of the
     # project (cmake/project.cmake). COMPONENTS limits the build to it and
